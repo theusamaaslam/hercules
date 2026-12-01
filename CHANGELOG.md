@@ -6,7 +6,57 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Changed
 
-- **Renamed distribution: Hercules.** The product, Go module path (`github.com/theusamaaslam/hercules`), binary, service and container name (`hercules`), database and database user (`hercules`), environment-variable prefix (`HERCULES_*`), web console and bundled agent SDK (`internal/agentkit`) were renamed to match. The compose files that pulled a registry image were removed: the container image is now built locally from the checkout as `hercules:local`. No functional change.
+- **Renamed distribution: Hercules.** The product, Go module path (`github.com/theusamaaslam/hercules`), binary, service and container name (`hercules`), database and database user (`hercules`), environment-variable prefix (`HERCULES_*`), web console and bundled agent SDK (`internal/agentkit`) were renamed to match. No functional change.
+
+## [0.1.0] - 2026-12-01
+
+First release under the Hercules identity. Functionality is unchanged from the upstream
+platform this distribution is based on; the product, its packaging and its interface are not.
+
+### Added
+
+- **Published container image.** `ghcr.io/theusamaaslam/hercules` is built from this
+  repository on every `v*` tag for linux/amd64 and linux/arm64, with build provenance and a
+  CycloneDX SBOM. `docker-compose.image.yml` runs the whole stack from it in one command, with
+  state in named volumes.
+- **Table density preference.** A `data-density` attribute on the root element re-spaces every
+  table row and chip through CSS custom properties (`--row-h`, `--head-h`, `--cell-x`,
+  `--cell-y`, `--chip-h`); compact mode saves roughly 800px per 100-row table. Persisted like
+  the theme, and applied before hydration.
+- **Severity design tokens.** Five anchors with matched ink, tinted-surface and edge variants,
+  plus five run-state tokens, so severity and run state no longer depend on hardcoded colour
+  classes. Every pair clears WCAG AA at small sizes.
+- **Dockerfile and compose validation in CI**, and a release job that publishes the image.
+
+### Changed
+
+- **New visual identity.** "Editorial instrument": a warm paper canvas separated from white
+  panels by a hairline, ink-black actions, copper reserved for focus, links and evidence, and
+  severity as the only saturated colour family. Eleven-step type scale, two shadow recipes, a
+  motion vocabulary and a `prefers-reduced-motion` block.
+- **Regrouped navigation.** 21 flat sidebar items became 6 destinations plus expandable Records
+  and System groups, with Approval Records promoted to a top-level row. Every route is unchanged.
+- **All 57 UI primitives restyled** onto the token layer without changing one export, prop or
+  `data-slot`.
+- **Findings, traffic, transcript and coverage redesigned.** Findings rows carry a severity rail
+  and an inline evidence strip that marks a finding with no bound proof as unproven; traffic is a
+  list-and-detail inspector instead of a modal; the transcript renders answers, reasoning and tool
+  calls as three tiers on one run spine, with failures that cannot be collapsed; the coverage
+  graph gained a ledger view as its default.
+- **Honest loading and error states.** A failing backend no longer renders as zeros or "no
+  findings", a 500 on a finding no longer reads as "not found", and the first paint is a
+  skeleton rather than a blank page.
+- **All five colour themes preserved**, each mirroring its existing palette onto the new tokens.
+
+### Fixed
+
+- `text-primary-foreground` was silently dropped wherever a custom type step followed it in a
+  merged class list (notably `size="sm"` buttons), which made primary button labels unreadable in
+  both light and dark mode.
+- The root route served a Next error document instead of redirecting.
+- The low-severity chip's outline was 1.28:1, effectively invisible.
+- Both graphs ignored dark mode and painted a light canvas.
+- Two literal NUL bytes in `exploration-graph.tsx` made the file unreadable to text tooling.
 
 ## [0.7.0] - 2026-11-21
 
