@@ -191,8 +191,13 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: .
-          # The Dockerfile builds both stages itself; no prebuilt dist is needed.
-          platforms: linux/amd64,linux/arm64
+          # amd64 only. This image installs a scanner toolchain, bbot's full Python
+          # dependency tree and a Chromium build; the arm64 leg is emulated under QEMU,
+          # where that leg alone ran over an hour without finishing. Cloud servers and
+          # x86 desktops are covered, and Apple Silicon runs this image under emulation.
+          # To restore a native arm64 image, add linux/arm64 here and build it on an
+          # arm64 runner (e.g. ubuntu-24.04-arm) rather than emulated on ubuntu-latest.
+          platforms: linux/amd64
           push: ${{ github.event_name == 'push' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
