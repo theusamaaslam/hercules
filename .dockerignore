@@ -1,0 +1,22 @@
+.git
+**/node_modules
+web/.next
+web/out
+server/webui/dist
+/hercules
+data
+keys
+backups
+.env
+config.json
+jwt.key
+*.db
+transcripts
+
+# Local tooling and build output that must not enter the build context.
+.codegraph
+dist
+docs
+.github
+extension
+CHANGELOG.md

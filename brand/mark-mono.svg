@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="title">
+  <title id="title">Hercules</title>
+  <path d="M 46 56 A 18 18 0 0 1 82 56" fill="none" stroke="#ffffff" stroke-width="17" stroke-linecap="butt"/>
+  <path d="M 46 56 L 46 99 M 82 56 L 82 99" fill="none" stroke="#ffffff" stroke-width="17" stroke-linecap="butt"/>
+  <rect x="54.5" y="72" width="19" height="13" rx="2" fill="#ffffff"/>
+</svg>

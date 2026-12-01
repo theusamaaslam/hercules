@@ -1,0 +1,75 @@
+# Local run for hosts where a bind mount is world-writable inside the container,
+# which the start-up isolation self-test rejects — notably Docker Desktop for
+# Windows with the checkout on a Windows drive. Data lives in named volumes
+# instead of ./data and ./keys; everything else matches docker-compose.yml.
+#
+#   docker compose -f docker-compose.local.yml up -d --build
+#   docker compose -f docker-compose.local.yml logs -f hercules
+#
+# The skills baked into the image (/app/skills, root-owned) are used as-is, so
+# there is no ./skills mount here either. To change skills, rebuild the image.
+services:
+  postgres:
+    image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-hercules}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Please set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-hercules}
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hercules} -d ${POSTGRES_DB:-hercules}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  hercules:
+    build:
+      context: .
+      args:
+        HERCULES_VERSION: ${HERCULES_VERSION:-dev}
+    image: hercules:local
+    security_opt:
+      - "no-new-privileges:true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      HERCULES_PG_HOST: postgres
+      HERCULES_PG_PORT: "5432"
+      HERCULES_PG_USER: ${POSTGRES_USER:-hercules}
+      HERCULES_PG_PASSWORD: ${POSTGRES_PASSWORD:?Please set POSTGRES_PASSWORD in .env}
+      HERCULES_PG_DBNAME: ${POSTGRES_DB:-hercules}
+      HERCULES_PG_SSLMODE: disable
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      HERCULES_LLM_PROVIDER: ${HERCULES_LLM_PROVIDER:-}
+      HERCULES_LLM_MODEL: ${HERCULES_LLM_MODEL:-}
+      HERCULES_LLM_BASE_URL: ${HERCULES_LLM_BASE_URL:-}
+      HERCULES_LLM_PROXY: ${HERCULES_LLM_PROXY:-}
+      HERCULES_LLM_PRIVATE_ENDPOINTS: ${HERCULES_LLM_PRIVATE_ENDPOINTS:-}
+      HERCULES_JWT_KEY_DIR: /app/keys
+      HERCULES_SECRET_KEY: ${HERCULES_SECRET_KEY:-}
+      HERCULES_TRUSTED_PROXIES: ${HERCULES_TRUSTED_PROXIES:-}
+      HERCULES_UNTRUSTED_BOUNDARY: ${HERCULES_UNTRUSTED_BOUNDARY:-}
+      HERCULES_UPDATE_CHECK: ${HERCULES_UPDATE_CHECK:-}
+      HERCULES_NOISE_PROFILE: ${HERCULES_NOISE_PROFILE:-}
+      HERCULES_TARGET_USER_AGENT: ${HERCULES_TARGET_USER_AGENT:-}
+      HERCULES_TASK_BUDGET_TOKENS: ${HERCULES_TASK_BUDGET_TOKENS:-}
+      HERCULES_TASK_BUDGET_TURNS: ${HERCULES_TASK_BUDGET_TURNS:-}
+      HERCULES_INTENT_BUDGET_TOKENS: ${HERCULES_INTENT_BUDGET_TOKENS:-}
+      HERCULES_INTENT_BUDGET_TURNS: ${HERCULES_INTENT_BUDGET_TURNS:-}
+    ports:
+      - "${HERCULES_BIND_ADDR:-127.0.0.1}:8787:8787"
+      - "127.0.0.1:8788:8788"
+    volumes:
+      - hercules-data:/app/data
+      - hercules-keys:/app/keys
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  hercules-data:
+  hercules-keys:

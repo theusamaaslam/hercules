@@ -1,0 +1,682 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Theme preset styles: these override CSS variables based on the selected data-theme-preset */
+@import "../styles/presets/brutalist.css";
+@import "../styles/presets/neon.css";
+@import "../styles/presets/soft-pop.css";
+@import "../styles/presets/tangerine.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ============================================================================
+   EDITORIAL INSTRUMENT — token layer
+   ----------------------------------------------------------------------------
+   Order matters. Do not reorder these sections:
+
+     1. @theme            raw type scale (must stay a PLAIN block)
+     2. @theme inline     colour / radius / density / font mappings
+     3. :root             default theme, light values  (first "--primary:" here)
+     4. .dark             default theme, dark values   (second "--primary:")
+     5. [data-density]    density overrides
+     6. @layer base       resets, body, reduced motion
+     7. @layer utilities  preset shadow bridges, font switches
+     8. globals           overscroll, transition kill switch
+     9. [data-print-root] print remap
+    10. @media print      page setup
+
+   The preset generator (src/scripts/generate-theme-presets.ts) regex-scans
+   this file and counts on exactly one root-level theme block with a
+   "--primary:" declaration and exactly one dark-mode block with a
+   "--primary:" declaration, in that order, each free of nested braces.
+   Keep it that way — and never write those two selectors inside a comment,
+   because the generator scans raw text, comments included.
+   ========================================================================= */
+
+/* ----------------------------------------------------------------------------
+   1. Type scale — eleven steps.
+   This MUST stay a plain @theme block: "--text-*--line-height" only emits a
+   paired line-height utility from plain @theme, not from @theme inline.
+   The default Tailwind steps (--text-xs … --text-9xl) are intentionally left
+   in place; these are additive.
+   ------------------------------------------------------------------------- */
+@theme {
+  --text-display: 36px;
+  --text-display--line-height: 1.08;
+  --text-display--font-weight: 700;
+  --text-display--letter-spacing: -0.024em;
+
+  --text-h1: 28px;
+  --text-h1--line-height: 1.15;
+  --text-h1--font-weight: 700;
+  --text-h1--letter-spacing: -0.018em;
+
+  --text-h2: 22px;
+  --text-h2--line-height: 1.22;
+  --text-h2--font-weight: 650;
+  --text-h2--letter-spacing: -0.012em;
+
+  --text-h3: 17px;
+  --text-h3--line-height: 1.35;
+  --text-h3--font-weight: 600;
+  --text-h3--letter-spacing: -0.006em;
+
+  --text-h4: 15px;
+  --text-h4--line-height: 1.42;
+  --text-h4--font-weight: 600;
+  --text-h4--letter-spacing: 0em;
+
+  --text-body: 14px;
+  --text-body--line-height: 1.55;
+  --text-body--font-weight: 400;
+  --text-body--letter-spacing: 0em;
+
+  --text-body-compact: 13px;
+  --text-body-compact--line-height: 1.5;
+  --text-body-compact--font-weight: 400;
+  --text-body-compact--letter-spacing: 0em;
+
+  --text-small: 12px;
+  --text-small--line-height: 1.45;
+  --text-small--font-weight: 400;
+  --text-small--letter-spacing: 0.004em;
+
+  --text-caption: 11px;
+  --text-caption--line-height: 1.35;
+  --text-caption--font-weight: 500;
+  --text-caption--letter-spacing: 0.012em;
+
+  --text-micro: 10px;
+  --text-micro--line-height: 1.3;
+  --text-micro--font-weight: 600;
+  --text-micro--letter-spacing: 0.07em;
+
+  --text-evidence: 13px;
+  --text-evidence--line-height: 1.6;
+  --text-evidence--font-weight: 420;
+  --text-evidence--letter-spacing: 0em;
+}
+
+/* ----------------------------------------------------------------------------
+   2. Semantic mappings.
+   New vocabulary first, then the legacy alias map so the ~94 components that
+   already use bg-card / text-muted-foreground / border-input keep resolving.
+   ------------------------------------------------------------------------- */
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+
+  /* Surfaces */
+  --color-canvas: var(--canvas);
+  --color-panel: var(--panel);
+  --color-well: var(--well);
+  --color-overlay: var(--overlay);
+  --color-hover: var(--hover);
+  --color-active: var(--active);
+  --color-selected: var(--selected);
+
+  /* Lines */
+  --color-line-hairline: var(--line-hairline);
+  --color-line-strong: var(--line-strong);
+  --color-line-focus: var(--line-focus);
+
+  /* Text */
+  --color-text-1: var(--text-1);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-text-faint: var(--text-faint);
+  --color-text-disabled: var(--text-disabled);
+  --color-text-inverse: var(--text-inverse);
+
+  /* Action / attention */
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-link: var(--link);
+  --color-copper: var(--copper);
+  --color-destructive: var(--destructive);
+
+  /* Severity: anchor, ink, and two tinted surfaces derived from the anchor */
+  --color-sev-critical: var(--st-critical);
+  --color-sev-critical-ink: var(--st-critical-ink);
+  --color-sev-critical-surface: var(--st-critical-surface);
+  --color-sev-critical-edge: var(--st-critical-edge);
+  --color-sev-high: var(--st-high);
+  --color-sev-high-ink: var(--st-high-ink);
+  --color-sev-high-surface: var(--st-high-surface);
+  --color-sev-high-edge: var(--st-high-edge);
+  --color-sev-medium: var(--st-medium);
+  --color-sev-medium-ink: var(--st-medium-ink);
+  --color-sev-medium-surface: var(--st-medium-surface);
+  --color-sev-medium-edge: var(--st-medium-edge);
+  --color-sev-low: var(--st-low);
+  --color-sev-low-ink: var(--st-low-ink);
+  --color-sev-low-surface: var(--st-low-surface);
+  --color-sev-low-edge: var(--st-low-edge);
+  --color-sev-info: var(--st-info);
+  --color-sev-info-ink: var(--st-info-ink);
+  --color-sev-info-surface: var(--st-info-surface);
+  --color-sev-info-edge: var(--st-info-edge);
+
+  /* Run state */
+  --color-run-queued: var(--run-queued);
+  --color-run-queued-ink: var(--run-queued-ink);
+  --color-run-running: var(--run-running);
+  --color-run-running-ink: var(--run-running-ink);
+  --color-run-paused: var(--run-paused);
+  --color-run-paused-ink: var(--run-paused-ink);
+  --color-run-failed: var(--run-failed);
+  --color-run-failed-ink: var(--run-failed-ink);
+  --color-run-done: var(--run-done);
+  --color-run-done-ink: var(--run-done-ink);
+
+  /* Charts */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Density-driven spacing so h-row / px-cell-x / gap-stack work in components */
+  --spacing-row: var(--row-h);
+  --spacing-head: var(--head-h);
+  --spacing-cell-x: var(--cell-x);
+  --spacing-cell-y: var(--cell-y);
+  --spacing-chip: var(--chip-h);
+  --spacing-stack: var(--stack);
+  --spacing-pad: var(--panel-pad);
+
+  /* ---- Legacy alias map (old name → new token) ------------------------- */
+  --color-background: var(--canvas);
+  --color-foreground: var(--text-1);
+  --color-card: var(--panel);
+  --color-card-foreground: var(--text-1);
+  --color-popover: var(--overlay);
+  --color-popover-foreground: var(--text-1);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--well);
+  --color-muted-foreground: var(--text-2);
+  --color-accent: var(--selected);
+  --color-accent-foreground: var(--text-1);
+  --color-border: var(--line-hairline);
+  --color-input: var(--line-strong);
+  --color-ring: var(--line-focus);
+  --color-sidebar: var(--panel);
+  --color-sidebar-foreground: var(--text-1);
+  --color-sidebar-primary: var(--primary);
+  --color-sidebar-primary-foreground: var(--primary-foreground);
+  --color-sidebar-accent: var(--hover);
+  --color-sidebar-accent-foreground: var(--text-1);
+  --color-sidebar-border: var(--line-hairline);
+  --color-sidebar-ring: var(--line-focus);
+
+  /* Card, dialog and sheet titles use Manrope for a distinct display voice
+     while body copy stays on the user-selected sans. */
+  --font-heading: var(--font-manrope);
+  --font-sans: var(--font-sans);
+}
+
+/* ----------------------------------------------------------------------------
+   3. Default theme — light. "Warm paper, ink actions, copper attention."
+   The preset generator reads the first "--primary:" in this block, so this
+   block must remain the first root-level theme block in the file.
+   ------------------------------------------------------------------------- */
+:root {
+  --radius: 0.5rem;
+
+  /* Surfaces */
+  --canvas: #faf9f6;
+  --panel: #ffffff;
+  --well: #f3f2ef;
+  --overlay: #ffffff;
+  --hover: #f4f3f0;
+  --active: #eeede9;
+  --selected: #f9eee2;
+
+  /* Lines. --line-strong carries input borders and must stay >= 3:1 on
+     --panel (WCAG 1.4.11 non-text contrast). */
+  --line-hairline: #e0e0dc;
+  --line-strong: #888c91;
+  --line-focus: #bc7939;
+
+  /* Text. --text-3 is captions only; --text-faint is decorative only — never
+     use it for text a user has to read (it fails 4.5:1 on --panel). */
+  --text-1: #1d2126;
+  --text-2: #5f646a;
+  --text-3: #6b6f75;
+  --text-faint: #82858a; /* decorative only */
+  --text-disabled: #a2a5a8;
+  --text-inverse: #fcfcfa;
+
+  /* Action / attention. Copper is a rule and ring colour, never small text. */
+  --primary: #1f232a;
+  --primary-foreground: #fcfcfa;
+  --link: #844d16;
+  --copper: #bc7939;
+  --destructive: #a20f25;
+
+  /* Severity anchors + inks. The only saturated colour family in the system. */
+  --st-critical: #e54b52;
+  --st-critical-ink: #a20f25;
+  --st-high: #f96c4a;
+  --st-high-ink: #a5261a;
+  --st-medium: #f3af40;
+  --st-medium-ink: #7f4700;
+  --st-low: #aeb9c4;
+  --st-low-ink: #58626c;
+  --st-info: #5aa3ec;
+  --st-info-ink: #00589e;
+
+  /* Tinted severity surfaces. Declared once: they reference --panel, which is
+     also set on this element by every preset, so each theme re-tints itself. */
+  --st-critical-surface: color-mix(in oklab, var(--st-critical) 16%, var(--panel));
+  --st-critical-edge: color-mix(in oklab, var(--st-critical) 38%, var(--panel));
+  --st-high-surface: color-mix(in oklab, var(--st-high) 16%, var(--panel));
+  --st-high-edge: color-mix(in oklab, var(--st-high) 38%, var(--panel));
+  --st-medium-surface: color-mix(in oklab, var(--st-medium) 16%, var(--panel));
+  --st-medium-edge: color-mix(in oklab, var(--st-medium) 38%, var(--panel));
+  --st-low-surface: color-mix(in oklab, var(--st-low) 16%, var(--panel));
+  /* Low is outline-only, so this edge is the whole chip. Derived from the ink
+     (38% of the achromatic anchor is 1.28:1, effectively invisible) to reach
+     3.31:1 on the light panel and 5.51:1 on the dark one. */
+  --st-low-edge: color-mix(in oklab, var(--st-low-ink) 70%, var(--panel));
+  --st-info-surface: color-mix(in oklab, var(--st-info) 16%, var(--panel));
+  --st-info-edge: color-mix(in oklab, var(--st-info) 38%, var(--panel));
+
+  /* Run state */
+  --run-queued: #b7bfc7;
+  --run-queued-ink: #58626c;
+  --run-running: #56a4eb;
+  --run-running-ink: #00599d;
+  --run-paused: #eebc4a;
+  --run-paused-ink: #7a4a00;
+  --run-failed: #e94646;
+  --run-failed-ink: #a4091b;
+  --run-done: #51b67a;
+  --run-done-ink: #0f663a;
+
+  /* Chart fills */
+  --chart-1: #bc7939;
+  --chart-2: #35718c;
+  --chart-3: #708a56;
+  --chart-4: #a83634;
+  --chart-5: #834d7e;
+
+  /* Shape — two recipes; every legacy shadow step is remapped onto one. */
+  --shadow-raised: inset 0 1px 0 rgb(255 255 255 / 0.85), 0 1px 2px rgb(23 26 31 / 0.07);
+  --shadow-overlay: 0 12px 32px -12px rgb(0 0 0 / 0.18), 0 2px 6px -2px rgb(0 0 0 / 0.1);
+  --shadow-2xs: var(--shadow-raised);
+  --shadow-xs: var(--shadow-raised);
+  --shadow-sm: var(--shadow-raised);
+  --shadow: var(--shadow-raised);
+  --shadow-md: var(--shadow-raised);
+  --shadow-lg: var(--shadow-overlay);
+  --shadow-xl: var(--shadow-overlay);
+  --shadow-2xl: var(--shadow-overlay);
+
+  /* Density — comfortable */
+  --row-h: 40px;
+  --head-h: 36px;
+  --cell-x: 12px;
+  --cell-y: 9px;
+  --chip-h: 22px;
+  --stack: 24px;
+  --panel-pad: 16px;
+
+  /* Motion */
+  --duration-1: 90ms;
+  --duration-2: 140ms;
+  --duration-3: 220ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snap: cubic-bezier(0.2, 0, 0, 1);
+
+  /* fonts */
+  --font-sans: var(--font-geist);
+  --font-mono: var(--font-geist-mono);
+
+  /* Legacy var names, kept for raw var(--card)-style consumers and for the
+     presets, which still write the old names to disk. Aliases only. */
+  --background: var(--canvas);
+  --foreground: var(--text-1);
+  --card: var(--panel);
+  --card-foreground: var(--text-1);
+  --popover: var(--overlay);
+  --popover-foreground: var(--text-1);
+  --secondary: var(--well);
+  --secondary-foreground: var(--text-1);
+  --muted: var(--well);
+  --muted-foreground: var(--text-2);
+  --accent: var(--selected);
+  --accent-foreground: var(--text-1);
+  --border: var(--line-hairline);
+  --input: var(--line-strong);
+  --ring: var(--line-focus);
+  --sidebar: var(--panel);
+  --sidebar-foreground: var(--text-1);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--hover);
+  --sidebar-accent-foreground: var(--text-1);
+  --sidebar-border: var(--line-hairline);
+  --sidebar-ring: var(--line-focus);
+}
+
+/* ----------------------------------------------------------------------------
+   4. Default theme — dark.
+   The preset generator reads the first "--primary:" in this block; keep this
+   block the first dark-mode block in the file.
+   ------------------------------------------------------------------------- */
+.dark {
+  --canvas: #0c0f13;
+  --panel: #14181d;
+  --well: #080b0f;
+  --overlay: #1b1f25;
+  --hover: #1f2329;
+  --active: #262b31;
+  --selected: #2c2319;
+
+  --line-hairline: rgb(255 255 255 / 0.09);
+  /* 0.34, not 0.18: 18% white over the dark panel measures 1.75:1, below the
+     3:1 that WCAG 1.4.11 requires of a control boundary. 0.34 gives 3.12:1. */
+  --line-strong: rgb(255 255 255 / 0.34);
+  --line-focus: #e4a86b;
+
+  --text-1: #eff1f4;
+  --text-2: #abb0b6;
+  --text-3: #91969c;
+  --text-faint: #797e83; /* decorative only */
+  --text-disabled: #55585c;
+  --text-inverse: #0e1217;
+
+  --primary: #e3e7ea;
+  --primary-foreground: #0e1217;
+  --link: #e4a86b;
+  --copper: #e4a86b;
+  --destructive: #ffaea6;
+
+  --st-critical: #ec5a5e;
+  --st-critical-ink: #ffaea6;
+  --st-high: #f77c56;
+  --st-high-ink: #ffbc9d;
+  --st-medium: #edb345;
+  --st-medium-ink: #f9da98;
+  --st-low: #7d8792;
+  --st-low-ink: #c5cbd2;
+  --st-info: #4d97de;
+  --st-info-ink: #a1d3ff;
+
+  --run-queued: #80878f;
+  --run-queued-ink: #c5cbd2;
+  --run-running: #4998dd;
+  --run-running-ink: #9fd4ff;
+  --run-paused: #e7b551;
+  --run-paused-ink: #f7db98;
+  --run-failed: #ec5b57;
+  --run-failed-ink: #ffb4ad;
+  --run-done: #4ab074;
+  --run-done-ink: #a4e6bb;
+
+  --chart-1: #e1a362;
+  --chart-2: #6ab0ca;
+  --chart-3: #98be84;
+  --chart-4: #e66e68;
+  --chart-5: #c585bf;
+
+  --shadow-raised: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.55);
+  --shadow-overlay: 0 12px 32px -12px rgb(0 0 0 / 0.18), 0 2px 6px -2px rgb(0 0 0 / 0.1);
+  --shadow-2xs: var(--shadow-raised);
+  --shadow-xs: var(--shadow-raised);
+  --shadow-sm: var(--shadow-raised);
+  --shadow: var(--shadow-raised);
+  --shadow-md: var(--shadow-raised);
+  --shadow-lg: var(--shadow-overlay);
+  --shadow-xl: var(--shadow-overlay);
+  --shadow-2xl: var(--shadow-overlay);
+
+  /* Same legacy var names as light, re-pointed at the dark tokens. */
+  --background: var(--canvas);
+  --foreground: var(--text-1);
+  --card: var(--panel);
+  --card-foreground: var(--text-1);
+  --popover: var(--overlay);
+  --popover-foreground: var(--text-1);
+  --secondary: var(--well);
+  --secondary-foreground: var(--text-1);
+  --muted: var(--well);
+  --muted-foreground: var(--text-2);
+  --accent: var(--selected);
+  --accent-foreground: var(--text-1);
+  --border: var(--line-hairline);
+  --input: var(--line-strong);
+  --ring: var(--line-focus);
+  --sidebar: var(--panel);
+  --sidebar-foreground: var(--text-1);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--hover);
+  --sidebar-accent-foreground: var(--text-1);
+  --sidebar-border: var(--line-hairline);
+  --sidebar-ring: var(--line-focus);
+}
+
+/* ----------------------------------------------------------------------------
+   5. Density. Comfortable is the default (declared above); compact tightens
+   rows, gutters and chips without touching type or colour.
+   ------------------------------------------------------------------------- */
+[data-density="compact"] {
+  --row-h: 32px;
+  --head-h: 28px;
+  --cell-x: 8px;
+  --cell-y: 5px;
+  --chip-h: 20px;
+  --stack: 16px;
+  --panel-pad: 12px;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans), system-ui, sans-serif;
+  }
+  html {
+    @apply font-sans;
+  }
+
+  /* Honour the OS setting. This kills decorative motion and transitions only;
+     spinners that convey loading state are left alone on purpose. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer utilities {
+  [data-theme-preset]:not([data-theme-preset="default"]) .shadow-2xs {
+    box-shadow: var(--shadow-2xs);
+  }
+
+  [data-theme-preset]:not([data-theme-preset="default"]) .shadow-xs {
+    box-shadow: var(--shadow-xs);
+  }
+
+  [data-theme-preset]:not([data-theme-preset="default"]) .shadow-sm {
+    box-shadow: var(--shadow-sm);
+  }
+
+  [data-theme-preset]:not([data-theme-preset="default"]) .shadow {
+    box-shadow: var(--shadow);
+  }
+
+  [data-theme-preset]:not([data-theme-preset="default"]) .shadow-md {
+    box-shadow: var(--shadow-md);
+  }
+
+  [data-theme-preset]:not([data-theme-preset="default"]) .shadow-lg {
+    box-shadow: var(--shadow-lg);
+  }
+
+  [data-theme-preset]:not([data-theme-preset="default"]) .shadow-xl {
+    box-shadow: var(--shadow-xl);
+  }
+
+  [data-theme-preset]:not([data-theme-preset="default"]) .shadow-2xl {
+    box-shadow: var(--shadow-2xl);
+  }
+
+  /* Evidence is the only mono/tabular step; pair it with text-evidence.
+     Declared here because @theme cannot express a per-step font-family. */
+  .text-evidence {
+    font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  html[data-font="geist"] body {
+    --font-sans: var(--font-geist);
+  }
+  html[data-font="inter"] body {
+    --font-sans: var(--font-inter);
+  }
+  html[data-font="manrope"] body {
+    --font-sans: var(--font-manrope);
+  }
+  html[data-font="geistMono"] body {
+    --font-sans: var(--font-geist-mono);
+  }
+  html[data-font="jetBrainsMono"] body {
+    --font-sans: var(--font-jetbrains-mono);
+  }
+  html[data-font="geistPixelSquare"] body {
+    --font-sans: var(--font-geist-pixel-square);
+  }
+  html[data-font="lora"] body {
+    --font-sans: var(--font-lora);
+  }
+}
+
+html {
+  overscroll-behavior: none;
+}
+
+.disable-transitions * {
+  transition: none !important;
+}
+
+[data-print-root] {
+  display: none;
+}
+
+/* ----------------------------------------------------------------------------
+   9. Print. [data-print-root] is the printable document root; while it has no
+   component consumer yet, its styles stay so the print harness keeps working.
+   Inside it we force the light token set, because a dark canvas wastes toner
+   and a preset's saturated surfaces misrepresent the document. This is not
+   scoped to @media print on purpose: the root is display:none on screen, and
+   an offscreen preview that measures the paper before window.print() still
+   needs the light values.
+   !important is used because .dark and the per-preset selectors out-specify
+   any plain descendant selector and we are not allowed to touch presets here.
+   ------------------------------------------------------------------------- */
+[data-print-root] {
+  --canvas: #ffffff !important;
+  --panel: #ffffff !important;
+  --well: #f3f2ef !important;
+  --overlay: #ffffff !important;
+  --hover: #f4f3f0 !important;
+  --active: #eeede9 !important;
+  --selected: #f9eee2 !important;
+  --line-hairline: #e0e0dc !important;
+  --line-strong: #888c91 !important;
+  --line-focus: #bc7939 !important;
+  --text-1: #1d2126 !important;
+  --text-2: #5f646a !important;
+  --text-3: #6b6f75 !important;
+  --text-faint: #82858a !important; /* decorative only */
+  --text-disabled: #a2a5a8 !important;
+  --text-inverse: #fcfcfa !important;
+  --primary: #1f232a !important;
+  --primary-foreground: #fcfcfa !important;
+  --link: #844d16 !important;
+  --copper: #bc7939 !important;
+  --destructive: #a20f25 !important;
+  --background: #ffffff !important;
+  --foreground: #1d2126 !important;
+  --card: #ffffff !important;
+  --card-foreground: #1d2126 !important;
+  --popover: #ffffff !important;
+  --popover-foreground: #1d2126 !important;
+  --secondary: #f3f2ef !important;
+  --secondary-foreground: #1d2126 !important;
+  --muted: #f3f2ef !important;
+  --muted-foreground: #5f646a !important;
+  --accent: #f9eee2 !important;
+  --accent-foreground: #1d2126 !important;
+  --border: #e0e0dc !important;
+  --input: #888c91 !important;
+  --ring: #bc7939 !important;
+  --shadow-2xs: none !important;
+  --shadow-xs: none !important;
+  --shadow-sm: none !important;
+  --shadow: none !important;
+  --shadow-md: none !important;
+  --shadow-lg: none !important;
+  --shadow-xl: none !important;
+  --shadow-2xl: none !important;
+}
+
+@media print {
+  @page {
+    size: Letter;
+    margin: 0;
+  }
+
+  html,
+  body {
+    width: 8.5in !important;
+    height: 11in !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body > *:not([data-print-root]) {
+    display: none !important;
+  }
+
+  [data-print-root] {
+    display: block !important;
+    width: 8.5in !important;
+    height: 11in !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    background: white !important;
+  }
+
+  [data-print-root] [data-print-paper] {
+    width: 8.5in !important;
+    height: 11in !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+
+  [data-print-root] [data-print-paper],
+  [data-print-root] [data-print-paper] * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

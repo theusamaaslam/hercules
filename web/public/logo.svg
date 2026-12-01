@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="title">
+  <title id="title">Hercules</title>
+  <defs>
+    <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#13233d"/>
+      <stop offset="1" stop-color="#0a1424"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#plate)"/>
+  <rect x="4.75" y="4.75" width="118.5" height="118.5" rx="29.25" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1.5"/>
+  <path d="M 46 56 A 18 18 0 0 1 82 56" fill="none" stroke="#f7f9fc" stroke-width="17" stroke-linecap="butt"/>
+  <path d="M 46 56 L 46 99 M 82 56 L 82 99" fill="none" stroke="#f7f9fc" stroke-width="17" stroke-linecap="butt"/>
+  <rect x="54.5" y="72" width="19" height="13" rx="2" fill="#e0a33e"/>
+</svg>

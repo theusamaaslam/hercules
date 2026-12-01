@@ -1,0 +1,91 @@
+services:
+  postgres:
+    image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-hercules}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Please set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-hercules}
+      # Password (SCRAM) for every TCP connection from another container, hercules's
+      # included; the server's isolation self-test checks that the agent cannot
+      # connect without it. Applied when the database is first initialised (a new
+      # pgdata volume); the image keeps trust for connections from inside this
+      # container only, which no agent process reaches.
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hercules} -d ${POSTGRES_DB:-hercules}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  hercules:
+    # Built from this checkout. There is no registry image: `docker compose up -d --build`
+    # (or `docker compose build`) produces the tag below locally from the sources here.
+    build:
+      context: .
+      args:
+        HERCULES_VERSION: ${HERCULES_VERSION:-dev}
+    image: hercules:local
+    # Agent processes run as an unprivileged executor (-exec-uid): no setuid program
+    # or file capability may raise them back to root.
+    security_opt:
+      - "no-new-privileges:true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Parts, not a pasted URL. PostgresDSN percent-encodes the password, so a
+      # value with / ? % @ : or a space still connects. HERCULES_PG_DSN, when set,
+      # would override these and is responsible for its own escaping.
+      HERCULES_PG_HOST: postgres
+      HERCULES_PG_PORT: "5432"
+      HERCULES_PG_USER: ${POSTGRES_USER:-hercules}
+      HERCULES_PG_PASSWORD: ${POSTGRES_PASSWORD:?Please set POSTGRES_PASSWORD in .env}
+      HERCULES_PG_DBNAME: ${POSTGRES_DB:-hercules}
+      HERCULES_PG_SSLMODE: disable
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      HERCULES_LLM_PROVIDER: ${HERCULES_LLM_PROVIDER:-}
+      HERCULES_LLM_MODEL: ${HERCULES_LLM_MODEL:-}
+      HERCULES_LLM_BASE_URL: ${HERCULES_LLM_BASE_URL:-}
+      HERCULES_LLM_PROXY: ${HERCULES_LLM_PROXY:-}
+      # Exact host:port list the model-list fetch may reach on private addresses (e.g. host.docker.internal:11434 for Ollama).
+      HERCULES_LLM_PRIVATE_ENDPOINTS: ${HERCULES_LLM_PRIVATE_ENDPOINTS:-}
+      HERCULES_JWT_KEY_DIR: /app/keys
+      # Optional: key for secrets at rest; empty = keys/secret.key (generated at first start).
+      HERCULES_SECRET_KEY: ${HERCULES_SECRET_KEY:-}
+      HERCULES_TRUSTED_PROXIES: ${HERCULES_TRUSTED_PROXIES:-}
+      # Untrusted-output boundary: on by default (empty = on); HERCULES_UNTRUSTED_BOUNDARY=0 in .env
+      # disables it. Cost: about 154 bytes per tool result plus one system note.
+      HERCULES_UNTRUSTED_BOUNDARY: ${HERCULES_UNTRUSTED_BOUNDARY:-}
+      HERCULES_UPDATE_CHECK: ${HERCULES_UPDATE_CHECK:-}
+      # Noise profile for target requests: off (default) | quiet | balanced | aggressive.
+      HERCULES_NOISE_PROFILE: ${HERCULES_NOISE_PROFILE:-}
+      HERCULES_TARGET_USER_AGENT: ${HERCULES_TARGET_USER_AGENT:-}
+      # Hierarchical run budgets: unset or 0 = unlimited (no change). See README.
+      HERCULES_TASK_BUDGET_TOKENS: ${HERCULES_TASK_BUDGET_TOKENS:-}
+      HERCULES_TASK_BUDGET_TURNS: ${HERCULES_TASK_BUDGET_TURNS:-}
+      HERCULES_INTENT_BUDGET_TOKENS: ${HERCULES_INTENT_BUDGET_TOKENS:-}
+      HERCULES_INTENT_BUDGET_TURNS: ${HERCULES_INTENT_BUDGET_TURNS:-}
+    ports:
+      - "${HERCULES_BIND_ADDR:-127.0.0.1}:8787:8787"
+      - "127.0.0.1:8788:8788"
+    volumes:
+      # Bind the runtime data directory (traffic index, task files, transcripts, etc.) to data/ in the project root,
+      # so it is easy to inspect/back up on the host and survives container rebuilds.
+      # NOTE: on Docker Desktop for Windows these bind mounts arrive world-writable, and the start-up
+      # isolation self-test then refuses to run. Use a WSL 2 filesystem for the checkout, or named
+      # volumes instead (README, Option 2).
+      - ./data:/app/data
+      # JWT signing key and secret key (jwt.key, secret.key), kept out of data/, which the file manager browses.
+      # Persisting it keeps users signed in across container rebuilds.
+      - ./keys:/app/keys
+      # Mount skills/ from the project root into the container (overriding the image's built-in /app/skills);
+      # skill changes require no image rebuild — the container reads the host copy.
+      - ./skills:/app/skills
+    restart: unless-stopped
+
+volumes:
+  pgdata:

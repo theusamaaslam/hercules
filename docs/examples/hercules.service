@@ -1,0 +1,25 @@
+[Unit]
+Description=Hercules application
+After=network.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=hercules
+Group=hercules
+WorkingDirectory=/opt/hercules
+Environment=HERCULES_JWT_KEY_DIR=/opt/hercules/keys
+ExecStart=/opt/hercules/hercules -addr 127.0.0.1:8787 -proxy 127.0.0.1:8788
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=30s
+KillSignal=SIGTERM
+KillMode=control-group
+UMask=0002
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=hercules
+
+[Install]
+WantedBy=multi-user.target

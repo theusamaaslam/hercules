@@ -1,0 +1,44 @@
+Hercules
+Copyright (C) 2026 theusamaaslam
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option) any
+later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+The full licence text is in LICENSE.
+
+Provenance
+----------
+Hercules is a modified, independently maintained distribution of an
+AGPL-3.0-licensed agentic security-testing platform. It was modified in 2026:
+the product name, Go module path, environment-variable prefix, container image,
+binary name and web console were changed, and the agent SDK it builds on is now
+bundled as source under internal/agentkit instead of being fetched as a remote
+module. That is a modification notice within the meaning of section 5 of the
+licence.
+
+Licences by subtree
+-------------------
+The distribution is not covered by a single licence. Each part keeps the licence
+it was published under, and every notice below is retained as that licence
+requires:
+
+  * everything outside the subtrees listed here ......... GNU AGPL-3.0 (LICENSE)
+  * internal/agentkit/ ................................. Apache License 2.0
+                                                         (internal/agentkit/LICENSE,
+                                                          Copyright 2026 Autumn-27)
+  * internal/agentkit/noa/ ............................. MIT, for the parts ported
+                                                         from acp-kernel
+                                                         (Copyright (c) 2026 ranxianglei;
+                                                          see internal/agentkit/noa/THIRD-PARTY-NOTICES)
+  * web/ ............................................... MIT for the third-party console
+                                                         template (web/LICENSE,
+                                                          Copyright (c) 2024 Mohammed Arham Khan)
+
+Apache-2.0 and MIT are compatible with, and redistributable alongside, the
+AGPL-3.0 that covers the rest of this distribution.
