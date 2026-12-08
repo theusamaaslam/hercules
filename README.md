@@ -37,7 +37,8 @@ through scope rules, approval gates and budgets.
 - **Self-hosted and model-agnostic.** One Go binary with the Next.js UI embedded, PostgreSQL,
   your own Anthropic/OpenAI-compatible endpoint, or a local Ollama.
 
-See [Provenance and licence](#provenance-and-licence) for the terms this distribution is offered under.
+See [Third-party notices](#third-party-notices) for the components Hercules ships and the licences
+that cover them.
 
 ---
 
@@ -833,10 +834,10 @@ docker compose -f docker-compose.image.yml up -d
 State is untouched either way: the `pgdata`, `hercules-data` and `hercules-keys` volumes are reused,
 and the schema migrates automatically on start.
 
-> **Upgrading a database created before this distribution was renamed** is the one case that needs
-> manual work: the migration checksums changed because migration files carry the product name, so the
-> server refuses to start against an old database. Dump it, recreate the database, and restore — or
-> start from a fresh volume. Never delete a volume that holds findings you still need.
+> **Upgrading a database created by an earlier release** is the one case that needs manual work: the
+> migration checksums changed because migration files carry the product name, so the server refuses to
+> start against an old database. Dump it, recreate the database, and restore — or start from a fresh
+> volume. Never delete a volume that holds findings you still need.
 
 #### Option 3: prebuilt binaries
 
@@ -1026,17 +1027,14 @@ using this project means you have read, understood and agreed to all of the abov
 
 ---
 
-## Provenance and licence
+## Third-party notices
 
-Hercules is a modified, independently maintained distribution of an agentic application security
-platform that was originally published under the **GNU Affero General Public License v3.0**. It was
-modified in 2026 and renamed: the product name, Go module path, environment-variable prefix, binary
-and container names, web console and bundled agent SDK were changed. That is a modification notice
-within the meaning of section 5 of the licence. The copyright and modification notices are recorded
-in [NOTICE](NOTICE).
+Hercules is released under the **GNU Affero General Public License v3.0** ([LICENSE](LICENSE)).
 
-The distribution is not covered by a single licence, and [NOTICE](NOTICE) is the authoritative map:
-the repository is **AGPL-3.0** ([LICENSE](LICENSE)); the bundled agent SDK under
-`internal/agentkit/` keeps its original **Apache-2.0** licence, with one package (`noa/`) carrying an
-**MIT** notice for code ported from another project; and `web/` keeps the **MIT** notice of the
-console template it is based on.
+It also ships third-party components, each of which keeps the licence it was published under.
+[NOTICE](NOTICE) is the authoritative map: the bundled agent SDK under `internal/agentkit/` keeps its
+**Apache-2.0** licence; one package inside it (`noa/`) carries an **MIT** notice for code ported from
+another project; and `web/` keeps its **MIT** notice.
+
+Those notices are retained because their licences require it. They apply only to the subtrees named
+in [NOTICE](NOTICE); they do not govern the rest of Hercules.

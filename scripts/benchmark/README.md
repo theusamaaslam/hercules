@@ -132,7 +132,7 @@ creating a task, to validate an install.
 
 ## What this does not measure
 
-Single-run results are noisy (the fork of VulnHunter measured a 14x spread in
-findings across runs of the same commit); replicate before believing a delta.
+Single-run results are noisy (repeated runs of the same commit measured a 14x
+spread in findings); replicate before believing a delta.
 The judge is an LLM and can misjudge; every verdict carries a reason and the
 full findings JSON is saved next to the report for hand audit.

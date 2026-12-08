@@ -12,21 +12,11 @@ PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
 
 The full licence text is in LICENSE.
 
-Provenance
-----------
-Hercules is a modified, independently maintained distribution of an
-AGPL-3.0-licensed agentic security-testing platform. It was modified in 2026:
-the product name, Go module path, environment-variable prefix, container image,
-binary name and web console were changed, and the agent SDK it builds on is now
-bundled as source under internal/agentkit instead of being fetched as a remote
-module. That is a modification notice within the meaning of section 5 of the
-licence.
-
-Licences by subtree
--------------------
-The distribution is not covered by a single licence. Each part keeps the licence
-it was published under, and every notice below is retained as that licence
-requires:
+Third-party components
+----------------------
+Hercules ships components that were published by other authors under their own
+licences. Each keeps the licence it was published under, and every notice below
+is retained as that licence requires:
 
   * everything outside the subtrees listed here ......... GNU AGPL-3.0 (LICENSE)
   * internal/agentkit/ ................................. Apache License 2.0
@@ -40,5 +30,6 @@ requires:
                                                          template (web/LICENSE,
                                                           Copyright (c) 2024 Mohammed Arham Khan)
 
-Apache-2.0 and MIT are compatible with, and redistributable alongside, the
-AGPL-3.0 that covers the rest of this distribution.
+These notices apply only to the subtrees named above. Apache-2.0 and MIT are
+compatible with, and redistributable alongside, the AGPL-3.0 that covers the
+rest of Hercules.

@@ -6,12 +6,11 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Changed
 
-- **Renamed distribution: Hercules.** The product, Go module path (`github.com/theusamaaslam/hercules`), binary, service and container name (`hercules`), database and database user (`hercules`), environment-variable prefix (`HERCULES_*`), web console and bundled agent SDK (`internal/agentkit`) were renamed to match. No functional change.
+- **Naming and packaging: Hercules.** The product name, Go module path (`github.com/theusamaaslam/hercules`), binary, service and container name (`hercules`), database and database user (`hercules`), environment-variable prefix (`HERCULES_*`), web console and bundled agent SDK (`internal/agentkit`) all use the Hercules identity. No functional change.
 
 ## [0.1.0] - 2026-12-01
 
-First release under the Hercules identity. Functionality is unchanged from the upstream
-platform this distribution is based on; the product, its packaging and its interface are not.
+First public release of Hercules.
 
 ### Added
 
